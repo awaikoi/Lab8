@@ -1,6 +1,8 @@
 import os
 from datetime import datetime
 
+import sqlite3
+
 from flask import Flask, render_template
 
 import models
@@ -62,7 +64,14 @@ def about():
 def api_demo():
     return render_template('api-demo.html')
 
+@app.route('/health')
+def health():
+    try:
+        models.get_db().execute('SELECT 1')
+        return {'status': 'healthy', 'database': 'connected'}, 200
+    except sqlite3.Error as e:
+        return {'status': 'unhealthy', 'error': str(e)}, 500
 
 if __name__ == '__main__':
-    app.run(debug=True)
-
+    app.run(host='0.0.0.0', port=5000,
+            debug=os.environ.get('FLASK_DEBUG') == '1')
